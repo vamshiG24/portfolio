@@ -1,0 +1,105 @@
+{
+  "status": "First homepage implementation built on page/home with both entrance videos connected; local production preview and final browser verification in progress.",
+  "implementation": {
+    "directory": "website",
+    "branch": "page/home",
+    "stack": ["Next.js", "React", "TypeScript", "GSAP ScrollTrigger", "React Three Fiber", "Three.js", "Drei", "Tailwind CSS"],
+    "dark_video": "admin_info/gemini_generated_video_4dd4f256.mp4",
+    "light_video": "admin_info/gemini_generated_video_6b3ce7aa.mp4",
+    "media_manifest": "admin_info/media.json",
+    "optimized_video_directory": "output/optimized-media",
+    "assistant": "Portfolio search works without credentials. Optional server-side Gemini generation uses GEMINI_API_KEY and GEMINI_MODEL.",
+    "build_logs": "All nine source log entries are available in project dialogs on the homepage."
+  },
+  "content_source": "content/portfolio.json",
+  "homepage_sections": [
+    "Home / Hero",
+    "About",
+    "Timeline",
+    "Skills",
+    "Projects",
+    "Breakpoints",
+    "Contact"
+  ],
+  "themes": {
+    "dark": {
+      "inspiration": "Amazon Web Services",
+      "palette": [
+        "deep navy",
+        "charcoal",
+        "orange accents"
+      ],
+      "character_outfit": "All-black blazer, shirt, trousers and shoes.",
+      "character_preview": "output/character-concepts/dark-character-only-v2.png"
+    },
+    "light": {
+      "palette": [
+        "white",
+        "red accents"
+      ],
+      "character_outfit": "Deep red blazer and matching trousers, white shirt, black leather Oxford formal shoes with matching black belt.",
+      "character_preview": "output/character-concepts/light-character-formal-shoes-v2.png"
+    }
+  },
+  "hover_effects": "Glass effects with depth, reflections and subtle glow.",
+  "scrolling": "Distinctive smooth scroll reveals and section transitions.",
+  "opening_sequence": {
+    "order": [
+      "Centered AI mascot on an otherwise empty themed background.",
+      "Mascot invites the visitor to click it to enter.",
+      "On click, mascot animates from the center into its persistent chat position.",
+      "Once the mascot docks, reveal the homepage content.",
+      "Subsequent scrolling reveals the ornate doors and the user's human character entrance video."
+    ],
+    "initial_screen": {
+      "background": "Plain deep navy in dark theme and plain white in light theme, without scenery or homepage content.",
+      "mascot": "Centered in the viewport, prominent and interactive, using the active theme's mascot colorway.",
+      "invitation": "A short speech bubble inviting the visitor to click the mascot to enter the portfolio.",
+      "suggested_copy": "Hi! I'm your portfolio guide. Click me to enter."
+    },
+    "theme_toggle": {
+      "placement": "Fixed at the top-right of the viewport with responsive edge spacing.",
+      "continuity": "Retain exactly the same position and size through the intro, docking animation, homepage and both themes.",
+      "behavior": "Switch background, accent colors and mascot colorway without resetting the intro state or moving the toggle."
+    },
+    "mascot_transition": {
+      "trigger": "Click the mascot; support keyboard activation as a button.",
+      "destination": "Bottom-right persistent AI chat launcher; default placement selected for this plan.",
+      "motion": "Smooth curved travel from the center to the dock, coordinated with scaling down and a gentle settling movement.",
+      "invitation_behavior": "Fade the introductory speech bubble as the mascot starts moving.",
+      "completion": "The docked mascot becomes the portfolio AI chat launcher."
+    },
+    "content_reveal": {
+      "timing": "After the mascot reaches its chat position.",
+      "motion": "Reveal the navigation and hero copy with a coordinated soft fade and upward stagger.",
+      "scroll": "Enable the main scroll experience after the opening completes."
+    },
+    "later_scroll_scene": "The human character entrance is a later scroll-driven scene, separate from the initial centered AI mascot introduction.",
+    "responsive_and_motion": "Keep the mascot, prompt and toggle accessible on mobile. Offer a direct short transition when reduced motion is requested."
+  },
+  "hero_entrance": {
+    "reference": "https://portfolio-seven-chi-z8v6hmlert.vercel.app/",
+    "behavior": "Scroll-driven double-door opening followed by a character walking toward the visitor.",
+    "likeness_reference": "admin_info/Professional Portrait on White Background.png",
+    "character_assets": "The user is generating a human character entrance video. Current character-only PNGs are visual references. Coordinate the video with scrolling; keep the centered opening AI mascot separate from this human entrance.",
+    "door_scale": "Monumental doors fill the hero viewport on laptops and wider screens. Scale and compose the scene for landscape screens; use the reference's large architecture-to-person proportions.",
+    "door_design": "Attractive, ornate cinematic double doors inspired by the reference: detailed relief panels, substantial frames, depth and imposing hardware. Avoid plain minimal doors.",
+    "theme_behavior": "Change the character outfit and doorway colors with the active theme."
+  },
+  "personal_ai": {
+    "scope": "Only answer from the portfolio's content, including education, research, skills, projects, build logs and contact details.",
+    "unknown_or_off_topic": "Explain that the requested information is not covered by the portfolio; do not invent details.",
+    "mascot": {
+      "status": "Original visual concept proposed; pending user review.",
+      "direction": "Friendly premium 3D character with an original rounded-square robotic silhouette, glass face visor and expressive eyes. Use the attached company mascot only for the broad friendly 3D feel; create a different silhouette and details.",
+      "dark_preview": "output/ai-mascot/portfolio-ai-dark-v1.png",
+      "light_preview": "output/ai-mascot/portfolio-ai-light-v1.png",
+      "dark_palette": "Navy and charcoal with orange light accents.",
+      "light_palette": "Porcelain white with red accents.",
+      "format": "Character-only transparent PNG concept previews.",
+      "intended_use": "Personal portfolio AI chat launcher and assistant identity. Answers remain restricted to portfolio content."
+    }
+  },
+  "git_workflow": "Create and switch to a separate Git branch before implementing each new page. The seven homepage sections are one page.",
+  "latest_correction": "Open on a plain themed background with the AI mascot centered and a fixed theme toggle. Clicking the mascot animates it into its chat position, then reveals the homepage. The human character video entrance follows later with scrolling. Keep oversized ornate doors and the previously agreed outfit palettes."
+}
