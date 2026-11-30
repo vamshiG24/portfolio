@@ -195,11 +195,11 @@ export default function Homepage({ portfolio, media }: { portfolio: Portfolio; m
 
       {!entered && <div ref={intro} className="intro-screen"><div className="intro-greeting"><span className="intro-eyebrow">YOUR PERSONAL PORTFOLIO GUIDE</span><h2>Hey. Good to meet you.</h2></div><div className="intro-invitation"><p>I know the work.<br />Let me show you around.</p><span>Click me to enter</span><div className="intro-pulse" aria-hidden="true" /></div></div>}
 
-      <button ref={mascot} className={"mascot-button " + (entered ? "is-docked" : "is-centered") + (phase === "entering" ? " is-travelling" : "")} onClick={entered ? () => setChatOpen(open => !open) : enter} disabled={phase === "entering"} aria-label={entered ? (chatOpen ? "Close portfolio assistant" : "Ask Vamshi's portfolio assistant") : "Click the AI mascot to enter Gowni Vamshi's portfolio"} aria-expanded={entered ? chatOpen : undefined} aria-controls={entered ? "portfolio-chat" : undefined}>
+      <button ref={mascot} className={"mascot-button " + (entered ? "is-docked" : "is-centered") + (phase === "entering" ? " is-travelling" : "")} onClick={entered ? () => setChatOpen(open => !open) : enter} disabled={phase === "entering"} aria-label={entered ? (chatOpen ? "Close portfolio assistant" : "Ask Vamshi's portfolio assistant") : "Click the AI mascot to enter Gowni Vamshi's portfolio"} aria-expanded={entered ? chatOpen : undefined} aria-controls={entered && chatOpen ? "portfolio-chat" : undefined}>
         <span className="mascot-image"><Image src="/assets/ai-dark.png" alt="" width={420} height={420} sizes="(max-width: 700px) 230px, 280px" priority className="theme-dark-asset" /><Image src="/assets/ai-light.png" alt="" width={420} height={420} sizes="(max-width: 700px) 230px, 280px" priority className="theme-light-asset" /></span>
         {entered && <span className="mascot-label">Ask my AI</span>}
       </button>
-      {chatOpen && entered && <ChatPanel onClose={() => { setChatOpen(false); mascot.current?.focus(); }} />}
+      {entered && <ChatPanel open={chatOpen} onClose={() => { setChatOpen(false); mascot.current?.focus(); }} />}
 
       <div ref={page} className={"portfolio-shell" + (entered ? " is-entered" : "")} inert={!entered} aria-hidden={!entered}>
         <a className="skip-link" href="#main-content">Skip to content</a>
