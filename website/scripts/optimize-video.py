@@ -15,6 +15,8 @@ manifest_path = destination / "manifest.json"
 manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
 ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
 
+PROFILE = "1080p-sharp-24fps-v2"
+
 for theme in ("dark", "light"):
     filename = config.get(theme + "Video")
     if not filename:
@@ -27,19 +29,22 @@ for theme in ("dark", "light"):
     poster_name = "entrance-" + theme + "-poster.jpg"
     output_path = destination / output_name
     poster_path = destination / poster_name
-    if manifest.get(theme, {}).get("sha256") == digest and output_path.exists() and poster_path.exists():
+    cached = manifest.get(theme, {})
+    if cached.get("sha256") == digest and cached.get("profile") == PROFILE and output_path.exists() and poster_path.exists():
         print(theme + ": optimized clip is current")
         continue
     subprocess.run([
         ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-i", str(source),
-        "-vf", "fps=30,scale=1280:-2", "-c:v", "libx264", "-preset", "medium",
-        "-crf", "21", "-g", "6", "-keyint_min", "6", "-sc_threshold", "0",
+        "-vf", "scale=1920:-2:flags=lanczos,unsharp=5:5:0.75:5:5:0.0",
+        "-c:v", "libx264", "-preset", "slow", "-crf", "16",
+        "-g", "4", "-keyint_min", "4", "-sc_threshold", "0",
         "-bf", "0", "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart", str(output_path),
     ], check=True)
     subprocess.run([
         ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-i", str(source),
-        "-frames:v", "1", "-q:v", "3", str(poster_path),
+        "-vf", "scale=1920:-2:flags=lanczos,unsharp=5:5:0.5:5:5:0.0",
+        "-frames:v", "1", "-q:v", "2", str(poster_path),
     ], check=True)
-    manifest[theme] = {"source": filename, "sha256": digest, "file": output_name, "poster": poster_name}
-    print(theme + ": " + str(round(output_path.stat().st_size / 1024 / 1024, 2)) + " MB, keyframe every 0.2 seconds")
+    manifest[theme] = {"source": filename, "sha256": digest, "profile": PROFILE, "file": output_name, "poster": poster_name}
+    print(theme + ": " + str(round(output_path.stat().st_size / 1024 / 1024, 2)) + " MB, 1080p sharp keyframe-dense")
 manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

@@ -2,12 +2,14 @@
   "dark": {
     "source": "gemini_generated_video_4dd4f256.mp4",
     "sha256": "2b9b648a480c57aad5e245c69429a834f16eea2670f677e68163d4da568cb1a7",
+    "profile": "1080p-sharp-24fps-v2",
     "file": "entrance-dark.mp4",
     "poster": "entrance-dark-poster.jpg"
   },
   "light": {
     "source": "gemini_generated_video_6b3ce7aa.mp4",
     "sha256": "1467cd518fe0b47a4c2746bdda26900e4123a4dff3d55c555b9d72585fd44da6",
+    "profile": "1080p-sharp-24fps-v2",
     "file": "entrance-light.mp4",
     "poster": "entrance-light-poster.jpg"
   }

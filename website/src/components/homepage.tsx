@@ -65,6 +65,7 @@ export default function Homepage({ portfolio, media }: { portfolio: Portfolio; m
   const [chatOpen, setChatOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
+  const [scrolled, setScrolled] = useState(false);
   const [activeProject, setActiveProject] = useState<{ project: Project; entryId?: string } | null>(null);
   const [skillGroup, setSkillGroup] = useState("All");
   const [activeSkill, setActiveSkill] = useState(-1);
@@ -92,6 +93,7 @@ export default function Homepage({ portfolio, media }: { portfolio: Portfolio; m
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ctx = gsap.context(() => {
       if (reduce) return;
+      gsap.fromTo(".site-header", { autoAlpha: 0, y: -18 }, { autoAlpha: 1, y: 0, duration: 0.75, ease: "power3.out", clearProps: "transform" });
       gsap.fromTo(".hero-reveal", { autoAlpha: 0, y: 38 }, { autoAlpha: 1, y: 0, stagger: 0.1, duration: 0.9, ease: "power3.out", delay: 0.05 });
       gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach(el => {
         gsap.fromTo(el, { autoAlpha: 0, y: 34 }, { autoAlpha: 1, y: 0, duration: 0.85, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 91%", once: true } });
@@ -109,8 +111,11 @@ export default function Homepage({ portfolio, media }: { portfolio: Portfolio; m
       else setShowScene(false);
     }, { rootMargin: "100px" });
     if (skills.current) skillsObserver.observe(skills.current);
+    const onScroll = () => setScrolled(window.scrollY > 36);
+    onScroll();
+    addEventListener("scroll", onScroll, { passive: true });
     const frame = requestAnimationFrame(() => ScrollTrigger.refresh());
-    return () => { ctx.revert(); observer.disconnect(); skillsObserver.disconnect(); cancelAnimationFrame(frame); };
+    return () => { ctx.revert(); observer.disconnect(); skillsObserver.disconnect(); removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
   }, [entered]);
   useEffect(() => {
     const key = (event: KeyboardEvent) => { if (event.key === "Escape") { setMenuOpen(false); setChatOpen(false); } };
@@ -189,7 +194,7 @@ export default function Homepage({ portfolio, media }: { portfolio: Portfolio; m
 
   return (
     <>
-      <button className="theme-toggle" role="switch" aria-checked={light} aria-label="Light theme" onClick={toggleTheme}>
+      <button className={"theme-toggle" + (entered && scrolled ? " is-scrolled" : "")} role="switch" aria-checked={light} aria-label="Light theme" onClick={toggleTheme}>
         <span className={!light ? "selected" : ""}><Moon size={15} /><span>Dark</span></span><span className={light ? "selected" : ""}><Sun size={15} /><span>Light</span></span>
       </button>
 
@@ -201,18 +206,12 @@ export default function Homepage({ portfolio, media }: { portfolio: Portfolio; m
       </button>
       {entered && <ChatPanel open={chatOpen} onClose={() => { setChatOpen(false); mascot.current?.focus(); }} />}
 
-      <div ref={page} className={"portfolio-shell" + (entered ? " is-entered" : "")} inert={!entered} aria-hidden={!entered}>
+      <div ref={page} className={"portfolio-shell" + (entered ? " is-entered" : "") + (entered && scrolled ? " is-scrolled" : "")} inert={!entered} aria-hidden={!entered}>
         <a className="skip-link" href="#main-content">Skip to content</a>
-        <header className="site-header"><a href="#home" className="wordmark" aria-label="Gowni Vamshi home"><span className="brand-symbol">v</span><span>Gowni Vamshi<span className="brand-period">.</span></span></a><nav className={menuOpen ? "is-open" : ""} aria-label="Primary navigation">{navigation.map(([id, label]) => <a key={id} href={"#" + id} className={activeSection === id ? "active" : ""} aria-current={activeSection === id ? "location" : undefined} onClick={() => setMenuOpen(false)}>{label}</a>)}</nav><button className="menu-toggle icon-button" onClick={() => setMenuOpen(open => !open)} aria-expanded={menuOpen} aria-label={menuOpen ? "Close navigation" : "Open navigation"}>{menuOpen ? <X /> : <Menu />}</button></header>
+        <header className={"site-header" + (scrolled ? " is-scrolled" : "") + (activeSection !== "home" ? " past-home" : "")}><a href="#home" className="wordmark" aria-label="Gowni Vamshi home"><span className="brand-symbol">v</span><span>Gowni Vamshi<span className="brand-period">.</span></span></a><nav className={menuOpen ? "is-open" : ""} aria-label="Primary navigation">{navigation.map(([id, label]) => <a key={id} href={"#" + id} className={activeSection === id ? "active" : ""} aria-current={activeSection === id ? "location" : undefined} onClick={() => setMenuOpen(false)}>{label}</a>)}</nav><button className="menu-toggle icon-button" onClick={() => setMenuOpen(open => !open)} aria-expanded={menuOpen} aria-label={menuOpen ? "Close navigation" : "Open navigation"}>{menuOpen ? <X /> : <Menu />}</button></header>
 
         <main id="main-content" tabIndex={-1}>
-          <section className="hero-section section-wrap" id="home">
-            <div className="hero-top hero-reveal"><span className="eyebrow">FULL-STACK & AI SYSTEMS ENGINEER</span><span className="hero-availability">Open to opportunities</span></div>
-            <div className="hero-main"><div><h1 className="hero-reveal">Gowni<br /><span>Vamshi</span><i>.</i></h1><div className="hero-name-rule hero-reveal" /></div><div className="hero-aside"><p className="hero-statement hero-reveal">Secure backends.<br />Reliable AI.<br /><span>A human behind both.</span></p><p className="hero-description hero-reveal">{portfolio.hero.intro}</p><div className="hero-actions hero-reveal"><a className="button button-primary" href="#projects">Explore my work</a><a className="button button-text" href="#contact">Let&apos;s talk</a></div></div></div>
-            <div className="hero-bottom hero-reveal"><div><span className="micro-label">BASED IN</span><span>Bengaluru, India</span></div><div><span className="micro-label">CURRENTLY</span><span>IIIT Manipur · IIT Madras</span></div><a className="scroll-cue" href="#entrance-start"><span>There&apos;s more to the story</span><span className="scroll-track"><i /></span></a></div>
-          </section>
-
-          <div id="entrance-start" className="entrance-anchor" /><Entrance darkVideo={media.dark} lightVideo={media.light} darkPoster={media.darkPoster} lightPoster={media.lightPoster} light={light} entered={entered} />
+          <Entrance darkVideo={media.dark} lightVideo={media.light} darkPoster={media.darkPoster} lightPoster={media.lightPoster} light={light} entered={entered} heroIntro={portfolio.hero.intro} />
 
           <section id="about" className="about-section section-wrap section-space">
             <div className="section-label" data-reveal><span className="label-line" />ABOUT THE PERSON</div>
