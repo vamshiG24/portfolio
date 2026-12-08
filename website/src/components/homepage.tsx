@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import dynamic from "next/dynamic";
-import { FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { CSSProperties, FormEvent, forwardRef, MouseEvent, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Activity, Check, ChevronDown, Code2, Copy, Fingerprint, Github, Linkedin, Mail, Menu, Mic, Minus, Moon, Plus, Radar, Send, ShieldCheck, Sun, Workflow, X } from "lucide-react";
@@ -69,6 +70,47 @@ function ProjectArtwork({ slug }: { slug: string }) {
   return <div className={"project-art art-" + slug} aria-hidden="true"><div className="art-grid" /><div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" /><div className="art-symbol"><Icon strokeWidth={1} /></div><div className="art-labels">{(labels[slug as keyof typeof labels] ?? []).map(label => <span key={label}>{label}</span>)}</div></div>;
 }
 
+type PortalFxHandle = { fire: (x: number, y: number, r: number, toLight: boolean) => void };
+const SPARK_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
+
+const ThemePortalFx = forwardRef<PortalFxHandle>(function ThemePortalFx(_, ref) {
+  const [fx, setFx] = useState<{ id: number; x: number; y: number; r: number; toLight: boolean } | null>(null);
+  const elRef = useRef<HTMLDivElement>(null);
+
+  useImperativeHandle(ref, () => ({
+    fire(x, y, r, toLight) {
+      setFx({ id: Date.now(), x, y, r, toLight });
+    },
+  }), []);
+
+  useLayoutEffect(() => {
+    if (!fx) return;
+    try { elRef.current?.showPopover?.(); } catch {}
+    const t = window.setTimeout(() => setFx(null), 760);
+    return () => window.clearTimeout(t);
+  }, [fx]);
+
+  if (!fx) return null;
+  const ringScale = Math.max(1, (fx.r * 2) / 260);
+  return (
+    <div
+      ref={elRef}
+      key={fx.id}
+      popover="manual"
+      className={"theme-portal-fx " + (fx.toLight ? "to-light" : "to-dark")}
+      style={{ "--tx": `${fx.x}px`, "--ty": `${fx.y}px`, "--rs": ringScale } as CSSProperties}
+      aria-hidden="true"
+    >
+      <span className="portal-core" />
+      <span className="portal-wave portal-wave-1" />
+      <span className="portal-wave portal-wave-2" />
+      {SPARK_ANGLES.map((deg, i) => (
+        <span key={deg} className="portal-spark" style={{ "--sa": `${deg}deg`, "--sd": `${(i % 2) * 24}ms` } as CSSProperties} />
+      ))}
+    </div>
+  );
+});
+
 export default function Homepage({ portfolio, media }: { portfolio: Portfolio; media: { dark: string | null; light: string | null; darkPoster?: string | null; lightPoster?: string | null } }) {
   const [light, setLight] = useState(true);
   const [phase, setPhase] = useState<"intro" | "entering" | "entered">("intro");
@@ -84,6 +126,7 @@ export default function Homepage({ portfolio, media }: { portfolio: Portfolio; m
   const [showScene, setShowScene] = useState(false);
   const [mailReady, setMailReady] = useState(false);
   const mascot = useRef<HTMLButtonElement>(null);
+  const portalFx = useRef<PortalFxHandle>(null);
   const intro = useRef<HTMLDivElement>(null);
   const introCopy = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
@@ -171,11 +214,51 @@ export default function Homepage({ portfolio, media }: { portfolio: Portfolio; m
     return () => { root.removeEventListener("pointermove", pointer); cancelAnimationFrame(frame); };
   }, [entered]);
 
-  const toggleTheme = () => {
+  const toggleTheme = (event: MouseEvent<HTMLButtonElement>) => {
     const next = !light;
-    setLight(next);
-    document.documentElement.dataset.theme = next ? "light" : "dark";
-    try { localStorage.setItem("gv-theme", next ? "light" : "dark"); } catch {}
+    const apply = () => {
+      setLight(next);
+      document.documentElement.dataset.theme = next ? "light" : "dark";
+      try { localStorage.setItem("gv-theme", next ? "light" : "dark"); } catch {}
+    };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      apply();
+      return;
+    }
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX || rect.left + rect.width / 2;
+    const y = event.clientY || rect.top + rect.height / 2;
+    const maxR = Math.hypot(
+      Math.max(x, document.documentElement.clientWidth - x),
+      Math.max(y, document.documentElement.clientHeight - y),
+    );
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> };
+    };
+    if (typeof doc.startViewTransition !== "function") {
+      apply();
+      portalFx.current?.fire(x, y, maxR, next);
+      return;
+    }
+    document.documentElement.classList.add("theme-transitioning");
+    const transition = doc.startViewTransition(() => {
+      flushSync(apply);
+    });
+    transition.ready
+      .then(() => {
+        document.documentElement.classList.remove("theme-transitioning");
+        portalFx.current?.fire(x, y, maxR, next);
+        document.documentElement.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxR}px at ${x}px ${y}px)`] },
+          { duration: 640, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" },
+        );
+      })
+      .catch(() => {
+        document.documentElement.classList.remove("theme-transitioning");
+      });
+    transition.finished.finally(() => {
+      document.documentElement.classList.remove("theme-transitioning");
+    });
   };
   const enter = () => {
     if (phase !== "intro" || !mascot.current) return;
@@ -253,6 +336,8 @@ export default function Homepage({ portfolio, media }: { portfolio: Portfolio; m
       <button suppressHydrationWarning className={"theme-toggle" + (entered && scrolled ? " is-scrolled" : "")} role="switch" aria-checked={light} aria-label="Light theme" onClick={toggleTheme}>
         <span className={!light ? "selected" : ""}><Moon size={15} /><span>Dark</span></span><span className={light ? "selected" : ""}><Sun size={15} /><span>Light</span></span>
       </button>
+
+      <ThemePortalFx ref={portalFx} />
 
       {!introGone && (
         <div ref={intro} className={"intro-screen" + (entered ? " is-fading" : "")}>

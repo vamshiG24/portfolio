@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Play, Pause } from "lucide-react";
@@ -34,6 +34,7 @@ export default function Entrance({ darkVideo, lightVideo, darkPoster, lightPoste
   const [reduced, setReduced] = useState(false);
   const [playing, setPlaying] = useState(false);
   const source = light ? lightVideo : darkVideo;
+  const otherSource = light ? darkVideo : lightVideo;
   const poster = light ? lightPoster : darkPoster;
 
   useEffect(() => {
@@ -43,6 +44,14 @@ export default function Entrance({ darkVideo, lightVideo, darkPoster, lightPoste
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, []);
+
+  useLayoutEffect(() => {
+    if (source && blobCache.has(source)) {
+      setResolvedSrc(blobCache.get(source) ?? null);
+    } else {
+      setResolvedSrc(null);
+    }
+  }, [source]);
 
   useEffect(() => {
     setReady(false);
@@ -80,6 +89,23 @@ export default function Entrance({ darkVideo, lightVideo, darkPoster, lightPoste
       ctrl?.abort();
     };
   }, [source]);
+
+  useEffect(() => {
+    if (!entered || !otherSource || blobCache.has(otherSource)) return;
+    let cancelled = false;
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = window.setTimeout(() => {
+      fetch(otherSource, { signal: ctrl?.signal })
+        .then(async res => (res.ok ? await res.blob() : null))
+        .then(blob => {
+          if (blob && !cancelled && !blobCache.has(otherSource)) {
+            blobCache.set(otherSource, URL.createObjectURL(blob));
+          }
+        })
+        .catch(() => {});
+    }, 2000);
+    return () => { cancelled = true; window.clearTimeout(timer); ctrl?.abort(); };
+  }, [entered, otherSource]);
 
   useEffect(() => {
     const el = video.current;
