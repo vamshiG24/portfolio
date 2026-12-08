@@ -1,0 +1,27 @@
+{
+  "generation_mode": "Built-in image_gen tool",
+  "version": 2,
+  "purpose": "Character-only transparent outfit previews; replace environment-containing v1 previews when implementing.",
+  "identity_reference": "admin_info/Professional Portrait on White Background.png",
+  "footwear_reference": "https://www.stevensonandson.com/fr/costumes-business/841-costume-slim-fit-sevenson.html",
+  "variants": [
+    {
+      "key": "light-v2",
+      "target": "E:\\desktop\\main-portfolio\\output\\character-concepts\\light-red-suit-v1.png",
+      "file": "light-character-formal-shoes-v2.png",
+      "prompt": "Use case: identity-preserve and background-extraction. Asset type: character-only full-body PNG for a portfolio entrance, with a genuinely transparent alpha background. Image 1 is the edit target from the approved outfit preview. Image 2 is the original real-person face reference. Preserve the target man's recognizable identity, natural skin tone, thick wavy black hair, moustache and short beard, facial features, body proportions, expression, front-facing walking stance, hand positions, clothing fit and full-body framing. Make a clean isolated cutout of the character. Keep every hair, both hands and both shoes fully visible, with comfortable transparent margins. Remove the entire environment: no doors, architecture, backdrop, floor, reflection, mist, glow, scenery, text, logos or other objects. No painted checkerboard, white rectangle or opaque background; genuine transparency outside the person. Soft neutral studio light on the person only; crisp natural hair edges and garment edges. Do not create a new person, alter his face, change pose, crop, or stylize. LIGHT OUTFIT: retain the exact deep crimson red blazer and matching red trousers with the crisp white open-collar shirt. Replace the white/red sneakers with a coordinated pair of polished black leather cap-toe Oxford formal dress shoes: classic closed lacing, elegant almond-shaped toes, thin black leather soles and low stacked heels, realistic proportions, restrained leather sheen. Add a slim plain black leather belt with a discreet dark silver buckle to coordinate with the shoes; trousers fall naturally onto the shoe tops. Shoes must look like tailored formal menswear, no sporty elements or chunky soles. Change only the shoes, belt and background; retain the same person, red suit, white shirt and walking pose."
+    },
+    {
+      "key": "dark-v2",
+      "target": "E:\\desktop\\main-portfolio\\output\\character-concepts\\dark-black-suit-v1.png",
+      "file": "dark-character-only-v2.png",
+      "prompt": "Use case: identity-preserve and background-extraction. Asset type: character-only full-body PNG for a portfolio entrance, with a genuinely transparent alpha background. Image 1 is the edit target from the approved outfit preview. Image 2 is the original real-person face reference. Preserve the target man's recognizable identity, natural skin tone, thick wavy black hair, moustache and short beard, facial features, body proportions, expression, front-facing walking stance, hand positions, clothing fit and full-body framing. Make a clean isolated cutout of the character. Keep every hair, both hands and both shoes fully visible, with comfortable transparent margins. Remove the entire environment: no doors, architecture, backdrop, floor, reflection, mist, glow, scenery, text, logos or other objects. No painted checkerboard, white rectangle or opaque background; genuine transparency outside the person. Soft neutral studio light on the person only; crisp natural hair edges and garment edges. Do not create a new person, alter his face, change pose, crop, or stylize. DARK OUTFIT: retain the exact existing all-black blazer, black open-collar shirt, black trousers and black shoes from image 1. Change only the background and remove environmental amber light spill from the outer edges for a neutral clean reusable cutout; retain subtle fabric texture, separation between black garments, the same person and walking pose."
+    }
+  ],
+  "verification": {
+    "format": "RGBA PNG",
+    "width": 1024,
+    "height": 1536,
+    "transparent_background_samples": "Corner, background, above-head and beside-shoulder alpha samples all equal 0 for both files."
+  }
+}
