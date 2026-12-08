@@ -10,6 +10,13 @@ gsap.registerPlugin(ScrollTrigger);
 
 const blobCache = new Map<string, string>();
 
+const NAME_PARTS: { text: string; muted?: boolean; accent?: boolean }[] = [
+  { text: "Gowni" },
+  { text: " " },
+  { text: "Vamshi", muted: true },
+  { text: ".", accent: true },
+];
+
 const smoothstep = (a: number, b: number, x: number) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -151,7 +158,7 @@ export default function Entrance({ darkVideo, lightVideo, darkPoster, lightPoste
     <section ref={section} id="home" className={"entrance-section" + (reduced ? " reduced-motion" : "")} aria-label="Gowni Vamshi — Hero and cinematic introduction">
       <div ref={stage} data-phase="intro" className={"entrance-stage" + ((!source || failed) ? " entrance-fallback" : "")}>
         {source && !failed ? (
-          <video ref={video} key={source} className="entrance-video" src={resolvedSrc ?? undefined} poster={poster ?? undefined} muted playsInline preload={entered ? "auto" : "metadata"}
+          <video ref={video} key={source} className="entrance-video" src={resolvedSrc ?? undefined} poster={poster ?? undefined} muted playsInline preload="auto"
             onLoadedData={() => setReady(true)} onCanPlayThrough={() => setReady(true)} onError={() => { if (resolvedSrc) setFailed(true); }} onEnded={() => setPlaying(false)} aria-label="Gowni Vamshi's cinematic character entrance" />
         ) : (
           <div className="door-composition" aria-hidden="true">
@@ -162,12 +169,22 @@ export default function Entrance({ darkVideo, lightVideo, darkPoster, lightPoste
         )}
         <div className="entrance-vignette" />
         <div className="hero-stage-shell section-wrap">
-          <div className="hero-top hero-reveal"><span className="eyebrow">FULL-STACK & AI SYSTEMS ENGINEER</span><span className="hero-availability">Open to opportunities</span></div>
+          <div className="hero-top hero-reveal"><span className="eyebrow">FULL-STACK &amp; AI SYSTEMS ENGINEER</span><span className="hero-availability">Open to opportunities</span></div>
 
           <div className="hero-stage-center">
             <div className="hero-name-track hero-reveal">
-              <h1 className="hero-title-slide">
-                Gowni <span>Vamshi</span><i>.</i>
+              <h1 className="hero-title-slide" aria-label="Gowni Vamshi.">
+                {NAME_PARTS.map((part, pIdx) => (
+                  <span key={pIdx} className={part.muted ? "hero-name-second" : part.accent ? "hero-name-dot" : undefined} aria-hidden="true">
+                    {Array.from(part.text).map((ch, cIdx) =>
+                      ch === " " ? (
+                        <span key={cIdx} className="hero-letter-space">&nbsp;</span>
+                      ) : (
+                        <span key={cIdx} className="hero-letter" data-char={ch}>{ch}</span>
+                      ),
+                    )}
+                  </span>
+                ))}
                 <span className="hero-name-rule" aria-hidden="true" />
               </h1>
             </div>
@@ -182,6 +199,7 @@ export default function Entrance({ darkVideo, lightVideo, darkPoster, lightPoste
               <div className="hero-beat hero-beat-story">
                 <span className="eyebrow">MEET THE BUILDER</span>
                 <h2 className="hero-story-heading">Good systems.<br /><em>Human intent.</em></h2>
+                <p className="hero-story-sub">Resilient backends, grounded AI workflows, and interfaces engineered to hold up under pressure.</p>
                 <div className="hero-actions"><a className="button button-primary" href="#projects">Explore my work</a><a className="button button-text" href="#about">About me</a></div>
               </div>
             </div>

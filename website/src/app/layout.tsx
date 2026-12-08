@@ -13,10 +13,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <html lang="en" data-theme="light" suppressHydrationWarning>
       <head>
-        <meta name="color-scheme" content="dark light" />
-        <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('gv-theme');document.documentElement.dataset.theme=t==='light'?'light':'dark'}catch(e){}" }} />
+        <meta name="color-scheme" content="light dark" />
+        <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('gv-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){}" }} />
       </head>
       <body>{children}</body>
     </html>
