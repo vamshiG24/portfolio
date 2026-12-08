@@ -128,7 +128,7 @@ export default function Homepage({ portfolio, media }: { portfolio: Portfolio; m
     let frame = 0;
     const pointer = (event: PointerEvent) => {
       if (frame) return;
-      const card = event.target instanceof Element ? event.target.closest<HTMLElement>(".glass-card") : null;
+      const card = event.target instanceof Element ? event.target.closest<HTMLElement>(".glass-card, .project-card, .timeline-entry, .button") : null;
       if (!card) return;
       frame = requestAnimationFrame(() => {
         const rect = card.getBoundingClientRect();
