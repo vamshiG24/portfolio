@@ -7,6 +7,23 @@ import { fileURLToPath } from "node:url";
 const project = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const workspace = resolve(project, "..");
 const publicAssets = resolve(project, "public", "assets");
+
+const hasWorkspaceSources = await Promise.all([
+  access(resolve(workspace, "content/portfolio.json"), constants.R_OK),
+  access(resolve(workspace, "admin_info"), constants.R_OK),
+]).then(() => true, () => false);
+
+if (!hasWorkspaceSources) {
+  const hasCommittedAssets = await Promise.all([
+    access(resolve(project, "src/data/portfolio.json"), constants.R_OK),
+    access(resolve(project, "src/data/media.json"), constants.R_OK),
+  ]).then(() => true, () => false);
+  if (hasCommittedAssets) {
+    console.log("Using committed assets in public/assets and src/data.");
+    process.exit(0);
+  }
+}
+
 await mkdir(publicAssets, { recursive: true });
 await mkdir(resolve(project, "src", "data"), { recursive: true });
 
