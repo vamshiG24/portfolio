@@ -1,19 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import dynamic from "next/dynamic";
 import { CSSProperties, FormEvent, forwardRef, MouseEvent, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Activity, Check, ChevronDown, Code2, Copy, Fingerprint, Github, Linkedin, Mail, Menu, Mic, Minus, Moon, Plus, Radar, Send, ShieldCheck, Sun, Workflow, X } from "lucide-react";
+import { Activity, Check, Code2, Copy, Fingerprint, Github, Linkedin, Mail, Menu, Mic, Minus, Moon, Plus, Radar, ShieldCheck, Sun, Workflow, X } from "lucide-react";
 import Entrance from "./entrance";
 import ChatPanel from "./chat-panel";
 import Timeline from "./timeline";
+import SkillsSection from "./skills-section";
 import type portfolioData from "@/data/portfolio.json";
 
 gsap.registerPlugin(ScrollTrigger);
-const SkillsScene = dynamic(() => import("./skills-scene"), { ssr: false, loading: () => <div className="skills-orb-placeholder" /> });
 type Portfolio = typeof portfolioData;
 type LogEntry = { id: string; date: string; title: string; tags: string[]; paragraphs: string[]; code_blocks?: { language: string; code: string }[]; closing_paragraphs?: string[] };
 type Project = { slug: string; name: string; period: string; role: string; featured: boolean; summary: string; stack: string[]; links: { code: string; live?: string; source_build_log: string }; build_log: LogEntry[] };
@@ -28,14 +27,6 @@ function renderTyped(text: string, offset = 0) {
     return <span key={idx} className="typed-char" data-tone={(idx + offset) % 6}>{ch}</span>;
   });
 }
-const skillGroups: Record<string, string[]> = {
-  Languages: ["Python", "JavaScript", "C++"],
-  Frontend: ["React", "Tailwind CSS", "Vite"],
-  Backend: ["Node.js", "Express", "FastAPI", "MongoDB", "Supabase / PostgreSQL", "REST APIs", "Microservices", "WebSockets", "JWT", "2FA", "RBAC / ABAC"],
-  "AI & ML": ["Gemini API", "RAG", "LangGraph", "Qdrant", "Prompt engineering", "TensorFlow", "Keras"],
-  DevOps: ["Docker", "Nginx", "Redis", "Git", "GitHub Actions", "n8n"],
-};
-
 function CodeBlock({ language, code }: { language: string; code: string }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -122,16 +113,12 @@ export default function Homepage({ portfolio, media }: { portfolio: Portfolio; m
   const [activeSection, setActiveSection] = useState("home");
   const [scrolled, setScrolled] = useState(false);
   const [activeProject, setActiveProject] = useState<{ project: Project; entryId?: string } | null>(null);
-  const [skillGroup, setSkillGroup] = useState("All");
-  const [activeSkill, setActiveSkill] = useState(-1);
-  const [showScene, setShowScene] = useState(false);
   const [mailReady, setMailReady] = useState(false);
   const mascot = useRef<HTMLButtonElement>(null);
   const portalFx = useRef<PortalFxHandle>(null);
   const intro = useRef<HTMLDivElement>(null);
   const introCopy = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
-  const skills = useRef<HTMLElement>(null);
   const enterRef = useRef<() => void>(() => {});
   const started = phase !== "intro";
   const entered = phase === "entered";
@@ -163,16 +150,11 @@ export default function Homepage({ portfolio, media }: { portfolio: Portfolio; m
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     }
-    const skillsObserver = new IntersectionObserver(entries => {
-      if (entries[0]?.isIntersecting && !reduce) setShowScene(true);
-      else setShowScene(false);
-    }, { rootMargin: "100px" });
-    if (skills.current) skillsObserver.observe(skills.current);
     const onScroll = () => setScrolled(window.scrollY > 36);
     onScroll();
     addEventListener("scroll", onScroll, { passive: true });
     const frame = requestAnimationFrame(() => ScrollTrigger.refresh());
-    return () => { ctx.revert(); observer.disconnect(); skillsObserver.disconnect(); removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
+    return () => { ctx.revert(); observer.disconnect(); removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
   }, [started]);
   useLayoutEffect(() => {
     if (!entered || !page.current) return;
@@ -327,7 +309,6 @@ export default function Homepage({ portfolio, media }: { portfolio: Portfolio; m
     window.location.href = "mailto:" + portfolio.profile.email + "?subject=" + encodeURIComponent("Portfolio enquiry from " + name) + "&body=" + encodeURIComponent(body);
     setMailReady(true);
   };
-  const visibleSkills = skillGroup === "All" ? portfolio.skills.items : skillGroups[skillGroup];
   const headText = INTRO_HEADING.slice(0, Math.min(typedCount, INTRO_HEADING.length));
   const subText = typedCount > INTRO_HEADING.length ? INTRO_SUB.slice(0, typedCount - INTRO_HEADING.length) : "";
   const typingDone = typedCount >= INTRO_HEADING.length + INTRO_SUB.length;
@@ -386,7 +367,7 @@ export default function Homepage({ portfolio, media }: { portfolio: Portfolio; m
 
           <Timeline entries={years} entered={entered} />
 
-          <section id="skills" ref={skills} className="skills-section section-wrap section-space"><div className="section-heading" data-reveal><div><div className="section-label"><span className="label-line" />THE TOOLKIT</div><h2>Different tools.<br /><em>Connected thinking.</em></h2></div><p>From the first interface<br />to the system underneath.</p></div><div className="skills-layout"><div className="skills-content"><div className="skill-filters" aria-label="Filter skills">{["All", ...Object.keys(skillGroups)].map(group => <button key={group} onClick={() => setSkillGroup(group)} aria-pressed={skillGroup === group} className={skillGroup === group ? "active" : ""}>{group}</button>)}</div><div className="skill-chips">{visibleSkills.map(skill => <button key={skill} className="skill-chip glass-card" onMouseEnter={() => setActiveSkill(portfolio.skills.items.indexOf(skill))} onMouseLeave={() => setActiveSkill(-1)} onFocus={() => setActiveSkill(portfolio.skills.items.indexOf(skill))} onBlur={() => setActiveSkill(-1)}><span className="skill-mini-mark" aria-hidden="true" />{skill}</button>)}</div><p className="skills-note">30 tools across languages, web, backend, AI, and DevOps.</p></div><div className="skills-visual" aria-hidden="true">{showScene ? <SkillsScene light={light} active={activeSkill} /> : <div className="skills-orb-placeholder" />}<span className="skills-visual-label">{activeSkill >= 0 ? portfolio.skills.items[activeSkill] : "ONE CONNECTED TOOLKIT"}</span></div></div></section>
+          <SkillsSection items={portfolio.skills.items} light={light} />
 
           <section id="projects" className="projects-section section-wrap section-space"><div className="section-heading" data-reveal><div><div className="section-label"><span className="label-line" />SELECTED WORK</div><h2>Ideas, made real.<br /><em>Details, thought through.</em></h2></div><p>Six builds. Different problems.<br />The same care beneath the surface.</p></div><div className="project-grid">{projects.map(project => <article className="project-card" key={project.slug} data-reveal><button className="project-art-button" onClick={() => openProject(project.slug)} aria-label={"Read the " + project.name + " build log"}><ProjectArtwork slug={project.slug} />{project.featured && <span className="featured-label">FEATURED BUILD</span>}</button><div className="project-card-body"><span className="project-period">{project.period} · {project.role}</span><h3><button onClick={() => openProject(project.slug)}>{project.name}</button></h3><p>{project.summary}</p><div className="tag-list">{project.stack.map(tag => <span key={tag}>{tag}</span>)}</div><div className="project-links"><button onClick={() => openProject(project.slug)}>Read build log <Plus size={16} /></button><div>{project.links.live && <a href={project.links.live} target="_blank" rel="noreferrer">Live</a>}<a href={project.links.code} target="_blank" rel="noreferrer" aria-label={"View " + project.name + " source code"}><Github size={17} />Code</a></div></div></div></article>)}</div></section>
 
