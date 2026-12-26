@@ -71,7 +71,7 @@ const ThemePortalFx = forwardRef<PortalFxHandle>(function ThemePortalFx(_, ref) 
 
   useLayoutEffect(() => {
     if (!fx) return;
-    try { elRef.current?.showPopover?.(); } catch {}
+    try { elRef.current?.showPopover?.(); } catch { }
     const t = window.setTimeout(() => setFx(null), 760);
     return () => window.clearTimeout(t);
   }, [fx]);
@@ -113,7 +113,7 @@ export default function Homepage({ portfolio, media }: { portfolio: Portfolio; m
   const intro = useRef<HTMLDivElement>(null);
   const introCopy = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
-  const enterRef = useRef<() => void>(() => {});
+  const enterRef = useRef<() => void>(() => { });
   const started = phase !== "intro";
   const entered = phase === "entered";
   const projects: Project[] = portfolio.projects.items;
@@ -196,7 +196,7 @@ export default function Homepage({ portfolio, media }: { portfolio: Portfolio; m
     const apply = () => {
       setLight(next);
       document.documentElement.dataset.theme = next ? "light" : "dark";
-      try { localStorage.setItem("gv-theme", next ? "light" : "dark"); } catch {}
+      try { localStorage.setItem("gv-theme", next ? "light" : "dark"); } catch { }
     };
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       apply();
