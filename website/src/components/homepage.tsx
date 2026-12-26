@@ -5,11 +5,12 @@ import { CSSProperties, FormEvent, forwardRef, MouseEvent, useEffect, useImperat
 import { flushSync } from "react-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Activity, Check, Code2, Copy, Fingerprint, Github, Linkedin, Mail, Menu, Mic, Minus, Moon, Plus, Radar, ShieldCheck, Sun, Workflow, X } from "lucide-react";
+import { Check, Copy, Github, Linkedin, Mail, Menu, Minus, Moon, Plus, Sun, X } from "lucide-react";
 import Entrance from "./entrance";
 import ChatPanel from "./chat-panel";
 import Timeline from "./timeline";
 import SkillsSection from "./skills-section";
+import ProjectsSection from "./projects-section";
 import type portfolioData from "@/data/portfolio.json";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -53,13 +54,6 @@ function ProjectDialog({ project, entryId, onClose }: { project: Project; entryI
       <div className="log-entries">{project.build_log.map(entry => <article id={"log-" + entry.id} key={entry.id}><span className="eyebrow">{new Date(entry.date + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</span><h3>{entry.title}</h3><div className="tag-list">{entry.tags.map(tag => <span key={tag}>{tag}</span>)}</div>{entry.paragraphs.map(p => <p key={p}>{p}</p>)}{entry.code_blocks?.map(block => <CodeBlock key={block.code} {...block} />)}{entry.closing_paragraphs?.map(p => <p key={p}>{p}</p>)}</article>)}</div>
     </dialog>
   );
-}
-
-function ProjectArtwork({ slug }: { slug: string }) {
-  const icons = { "agentic-rag": Workflow, "secure-digital-evidence": ShieldCheck, "job-radar": Radar, jarvis: Mic, "seizure-detection": Activity, "biosecure-access": Fingerprint };
-  const Icon = icons[slug as keyof typeof icons] ?? Code2;
-  const labels = { "agentic-rag": ["RETRIEVE", "REASON", "RESPOND"], "secure-digital-evidence": ["EVIDENCE", "INTEGRITY", "TRUST"], "job-radar": ["DISCOVER", "MATCH", "TAILOR"], jarvis: ["LISTEN", "THINK", "SPEAK"], "seizure-detection": ["SIGNAL", "MODEL", "PREDICT"], "biosecure-access": ["FACE", "VOICE", "VERIFY"] };
-  return <div className={"project-art art-" + slug} aria-hidden="true"><div className="art-grid" /><div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" /><div className="art-symbol"><Icon strokeWidth={1} /></div><div className="art-labels">{(labels[slug as keyof typeof labels] ?? []).map(label => <span key={label}>{label}</span>)}</div></div>;
 }
 
 type PortalFxHandle = { fire: (x: number, y: number, r: number, toLight: boolean) => void };
@@ -184,7 +178,7 @@ export default function Homepage({ portfolio, media }: { portfolio: Portfolio; m
     let frame = 0;
     const pointer = (event: PointerEvent) => {
       if (frame) return;
-      const card = event.target instanceof Element ? event.target.closest<HTMLElement>(".glass-card, .project-card, .timeline-entry, .button") : null;
+      const card = event.target instanceof Element ? event.target.closest<HTMLElement>(".glass-card, .timeline-entry, .button") : null;
       if (!card) return;
       frame = requestAnimationFrame(() => {
         const rect = card.getBoundingClientRect();
@@ -369,7 +363,7 @@ export default function Homepage({ portfolio, media }: { portfolio: Portfolio; m
 
           <SkillsSection items={portfolio.skills.items} light={light} />
 
-          <section id="projects" className="projects-section section-wrap section-space"><div className="section-heading" data-reveal><div><div className="section-label"><span className="label-line" />SELECTED WORK</div><h2>Ideas, made real.<br /><em>Details, thought through.</em></h2></div><p>Six builds. Different problems.<br />The same care beneath the surface.</p></div><div className="project-grid">{projects.map(project => <article className="project-card" key={project.slug} data-reveal><button className="project-art-button" onClick={() => openProject(project.slug)} aria-label={"Read the " + project.name + " build log"}><ProjectArtwork slug={project.slug} />{project.featured && <span className="featured-label">FEATURED BUILD</span>}</button><div className="project-card-body"><span className="project-period">{project.period} · {project.role}</span><h3><button onClick={() => openProject(project.slug)}>{project.name}</button></h3><p>{project.summary}</p><div className="tag-list">{project.stack.map(tag => <span key={tag}>{tag}</span>)}</div><div className="project-links"><button onClick={() => openProject(project.slug)}>Read build log <Plus size={16} /></button><div>{project.links.live && <a href={project.links.live} target="_blank" rel="noreferrer">Live</a>}<a href={project.links.code} target="_blank" rel="noreferrer" aria-label={"View " + project.name + " source code"}><Github size={17} />Code</a></div></div></div></article>)}</div></section>
+          <ProjectsSection projects={projects} light={light} onOpenProject={openProject} />
 
           <section id="breakpoints" className="breakpoints-section section-wrap section-space"><div className="breakpoints-heading" data-reveal><div className="section-label"><span className="label-line" />BREAKPOINTS</div><h2>Where it broke.<br /><em>What I changed.</em></h2><p>{portfolio.breakpoints.intro}</p><span className="breakpoints-caption">THE THINKING IS PART OF THE WORK.</span></div><div className="breakpoint-list">{portfolio.breakpoints.items.map((item, i) => <details key={item.build_log_entry_id} className="breakpoint" open={i === 0 ? true : undefined} data-reveal><summary><span className="breakpoint-meta">{projects.find(p => p.slug === item.project_slug)?.name} · {item.period}</span><span className="breakpoint-title">{item.title}</span><Plus className="details-plus" size={21} /><Minus className="details-minus" size={21} /></summary><div className="breakpoint-content"><span className="eyebrow">THE CHALLENGE</span><p>{item.challenge}</p><span className="eyebrow solution-label">THE CHANGE</span><p>{item.solution}</p><div className="breakpoint-footer"><div className="tag-list">{item.tags.map(tag => <span key={tag}>{tag}</span>)}</div><button onClick={() => openProject(item.project_slug, item.build_log_entry_id)}>Full build log <Plus size={15} /></button></div></div></details>)}</div></section>
 
